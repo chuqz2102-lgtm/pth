@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}上传图片 · 光影瞬间{% endblock %}
+{% block content %}
+<div class="auth-page">
+    <div class="form-card">
+        <h1>📤 上传图片</h1>
+        <p class="form-subtitle">分享你的精彩瞬间</p>
+
+        <form method="POST" enctype="multipart/form-data" class="auth-form">
+            <div class="form-group">
+                <label for="title">📝 图片标题</label>
+                <input type="text" id="title" name="title"
+                       placeholder="给你的作品起个名字吧~" required
+                       maxlength="100">
+            </div>
+
+            <div class="form-group">
+                <label for="description">💬 描述（可选）</label>
+                <textarea id="description" name="description"
+                          placeholder="说说这张照片背后的故事..."
+                          rows="3" maxlength="500"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="photo-file" class="file-label">
+                    🖼️ 选择图片
+                </label>
+                <div class="file-upload-area" id="drop-area">
+                    <input type="file" id="photo-file" name="photo"
+                           accept="image/png,image/jpeg,image/gif,image/webp,image/bmp"
+                           required onchange="previewImage(event)">
+                    <div class="upload-placeholder">
+                        <div class="upload-icon">📸</div>
+                        <p>点击选择图片或拖拽到此处</p>
+                        <p class="upload-hint">支持 PNG, JPG, GIF, WebP, BMP（最大 32MB）</p>
+                    </div>
+                    <img id="image-preview" class="image-preview" style="display:none">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+                🚀 上传分享
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function previewImage(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const preview = document.getElementById('image-preview');
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+            document.querySelector('.upload-placeholder').style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+// 拖拽上传
+const dropArea = document.getElementById('drop-area');
+['dragenter','dragover','dragleave','drop'].forEach(eventName => {
+    dropArea.addEventListener(eventName, e => {
+        e.preventDefault();
+        e.stopPropagation();
+    });
+});
+['dragenter','dragover'].forEach(eventName => {
+    dropArea.addEventListener(eventName, () => dropArea.classList.add('dragover'));
+});
+['dragleave','drop'].forEach(eventName => {
+    dropArea.addEventListener(eventName, () => dropArea.classList.remove('dragover'));
+});
+dropArea.addEventListener('drop', e => {
+    const dt = e.dataTransfer;
+    const files = dt.files;
+    document.getElementById('photo-file').files = files;
+    previewImage({ target: { files } });
+});
+</script>
+{% endblock %}

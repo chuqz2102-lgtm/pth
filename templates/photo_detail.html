@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ photo.title }} · 光影瞬间{% endblock %}
+{% block content %}
+<div class="photo-detail">
+    <div class="detail-header">
+        <a href="{{ url_for('main.index') }}" class="back-link">← 返回发现</a>
+        <div class="detail-actions">
+            <button class="btn btn-like" onclick="likePhoto({{ photo.id }})">
+                ❤️ <span id="like-count">{{ photo.likes }}</span> 喜欢
+            </button>
+            {% if current_user.is_authenticated and current_user.id == photo.user_id %}
+                <form action="{{ url_for('main.delete_photo', photo_id=photo.id) }}"
+                      method="POST" style="display:inline"
+                      onsubmit="return confirm('确定要删除这张图片吗？此操作不可撤销。')">
+                    <button type="submit" class="btn btn-delete">🗑️ 删除</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="detail-content">
+        <div class="detail-image-box">
+            <img src="{{ url_for('main.uploaded_file', filename=photo.filename) }}"
+                 alt="{{ photo.title }}" class="detail-image">
+        </div>
+        <div class="detail-sidebar">
+            <div class="detail-author">
+                <div class="author-avatar">👤</div>
+                <span class="author-name">{{ photo.author.username }}</span>
+            </div>
+            <h1 class="detail-title">{{ photo.title }}</h1>
+            {% if photo.description %}
+            <p class="detail-desc">{{ photo.description }}</p>
+            {% endif %}
+            <div class="detail-stats">
+                <div class="stat-item">
+                    <span class="stat-icon">👁️</span>
+                    <span>{{ photo.views }} 次浏览</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">❤️</span>
+                    <span>{{ photo.likes }} 次喜欢</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">📅</span>
+                    <span>{{ photo.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function likePhoto(photoId) {
+    const resp = await fetch(`/photo/${photoId}/like`, { method: 'POST' });
+    const data = await resp.json();
+    document.getElementById('like-count').textContent = data.likes;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,22 @@
+# 这些文件不应提交到 Git
+__pycache__/
+*.py[cod]
+*.db
+*.db-journal
+
+# 上传的图片（本地测试用，云端会丢失）
+static/uploads/*
+!static/uploads/.gitkeep
+
+# 虚拟环境
+venv/
+env/
+.env
+
+# IDE
+.vscode/
+.idea/
+
+# 系统文件
+.DS_Store
+Thumbs.db

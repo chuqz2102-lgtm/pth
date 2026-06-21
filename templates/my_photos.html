@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}我的图片 · 光影瞬间{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>📁 我的图片</h1>
+    <p class="subtitle">你分享的每一个瞬间</p>
+</div>
+
+{% if photos.items %}
+<div class="masonry-grid">
+    {% for photo in photos.items %}
+    <a href="{{ url_for('main.photo_detail', photo_id=photo.id) }}" class="photo-card">
+        <div class="card-img-box">
+            <img src="{{ url_for('main.uploaded_file', filename=photo.thumbnail or photo.filename) }}"
+                 alt="{{ photo.title }}" loading="lazy">
+        </div>
+        <div class="card-info">
+            <h3 class="card-title">{{ photo.title }}</h3>
+            <div class="card-meta">
+                <span>❤️ {{ photo.likes }}</span>
+                <span>👁️ {{ photo.views }}</span>
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+
+<div class="pagination">
+    {% if photos.has_prev %}
+        <a href="{{ url_for('main.my_photos', page=photos.prev_num) }}" class="page-btn">← 上一页</a>
+    {% else %}
+        <span class="page-btn disabled">← 上一页</span>
+    {% endif %}
+    <span class="page-info">第 {{ photos.page }} / {{ photos.pages }} 页</span>
+    {% if photos.has_next %}
+        <a href="{{ url_for('main.my_photos', page=photos.next_num) }}" class="page-btn">下一页 →</a>
+    {% else %}
+        <span class="page-btn disabled">下一页 →</span>
+    {% endif %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📁</div>
+    <h2>还没有上传任何图片</h2>
+    <p>开始分享你的精彩瞬间吧！</p>
+    <a href="{{ url_for('main.upload') }}" class="btn btn-primary">上传图片</a>
+</div>
+{% endif %}
+{% endblock %}
